@@ -61,5 +61,7 @@ Thumbs.db
 .vscode/
 .idea/
 .bug-hunter/
+.agent/
+.agents/
 *.log
 *.tmp

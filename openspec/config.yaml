@@ -1,0 +1,5 @@
+schema: spec-driven
+context: |
+  VeriKarya fullstack academic similarity and integrity platform (1:1 Turnitin parity).
+  Stack: Python 3.12+ FastAPI + SQLAlchemy 2.1 Async (SQLite/PostgreSQL 17 RLS),
+  Next.js 16.5.1 + React 19.3.1 + TypeScript 7.0.2 + Zod 4.6.7.

@@ -1,0 +1,27 @@
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = [
+  "src",
+  "../../packages/similarity_core/src",
+  "../../packages/citation_auditor/src",
+  "../../packages/turnitin_pdf/src",
+  "../../packages/tca_adapter/src",
+  "../../packages/ai_detector/src",
+  "../../packages/oai_harvester/src",
+  "../../packages/external_plagiarism/src",
+]
+
+[tool.ruff]
+line-length = 115
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "S"]
+ignore = ["S101", "B008", "E501"]
+
+[tool.mypy]
+python_version = "3.12"
+strict = false
+warn_unused_ignores = true
+ignore_missing_imports = true
+mypy_path = "src:../../packages/similarity_core/src:../../packages/citation_auditor/src:../../packages/turnitin_pdf/src:../../packages/tca_adapter/src:../../packages/ai_detector/src:../../packages/oai_harvester/src:../../packages/external_plagiarism/src"

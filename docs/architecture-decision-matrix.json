@@ -1,0 +1,63 @@
+{
+  "decision": "Core Architecture for Turnitin-Class Academic Similarity Checking Platform (VeriKarya)",
+  "evaluatedAt": "2026-12-08",
+  "weights": {
+    "safety": 30,
+    "correctness": 25,
+    "compatibility": 15,
+    "lightweight": 12,
+    "reversibility": 10,
+    "provenBenefit": 8
+  },
+  "options": [
+    {
+      "name": "Hybrid Self-Hosted L0-L3 Engine + Pluggable Official TCA Adapter",
+      "description": "Sovereign multi-layer similarity engine (Winnowing + MinHash LSH + BM25 + BGE-M3 dense/cross-lingual + BGE-reranker-v2-m3 + GROBID/Docling zoning) comparing against Scholarly DBs, Live Web, and Multi-Tenant Institutional Repo, with optional official Turnitin Core API (TCA v1) adapter for licensed campuses.",
+      "scores": {
+        "safety": 9.5,
+        "correctness": 9.2,
+        "compatibility": 9.0,
+        "lightweight": 7.5,
+        "reversibility": 9.0,
+        "provenBenefit": 9.0
+      }
+    },
+    {
+      "name": "Lexical-Only Winnowing Self-Hosted Engine (Noplag-style L0/L1)",
+      "description": "FastAPI + PostgreSQL GIN bigint[] Winnowing fingerprinting and seed-and-extend alignment only, without semantic paraphrase or cross-lingual embedding layers.",
+      "scores": {
+        "safety": 9.0,
+        "correctness": 6.0,
+        "compatibility": 8.0,
+        "lightweight": 9.5,
+        "reversibility": 9.0,
+        "provenBenefit": 7.5
+      }
+    },
+    {
+      "name": "Pure Official Turnitin Core API (TCA v1) Wrapper",
+      "description": "Web frontend and backend acting strictly as a client to an institutional Turnitin Core API (TCA) tenant without an independent similarity engine.",
+      "scores": {
+        "safety": 9.0,
+        "correctness": 8.5,
+        "compatibility": 5.5,
+        "lightweight": 8.5,
+        "reversibility": 6.0,
+        "provenBenefit": 7.0
+      }
+    },
+    {
+      "name": "Unofficial Turnitin Account Scraper / Proxy Bot",
+      "description": "Automated browser or unofficial REST wrapper driving shared Turnitin instructor/student accounts.",
+      "vetoReason": "Violates Turnitin Terms of Service, risks leaking unpublished manuscripts into unauthorized Student Paper Repositories (self-plagiarism contamination), and provides zero SLA.",
+      "scores": {
+        "safety": 0,
+        "correctness": 4.0,
+        "compatibility": 2.0,
+        "lightweight": 6.0,
+        "reversibility": 2.0,
+        "provenBenefit": 2.0
+      }
+    }
+  ]
+}

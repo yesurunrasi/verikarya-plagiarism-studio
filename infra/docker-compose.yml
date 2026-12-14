@@ -1,0 +1,163 @@
+services:
+  postgres:
+    image: pgvector/pgvector:pg17
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: verikarya
+      POSTGRES_USER: verikarya
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
+      POSTGRES_APP_PASSWORD: ${POSTGRES_APP_PASSWORD:?set POSTGRES_APP_PASSWORD}
+      POSTGRES_AUTH_PASSWORD: ${POSTGRES_AUTH_PASSWORD:?set POSTGRES_AUTH_PASSWORD}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./migrations/001_init_postgres_rls.sql:/docker-entrypoint-initdb.d/001_init.sql:ro
+      - ./migrations/002_performance_and_caching.up.sql:/docker-entrypoint-initdb.d/002_performance_and_caching.sql:ro
+      - ./migrations/003_ai_detection_and_tca.up.sql:/docker-entrypoint-initdb.d/003_ai_detection_and_tca.sql:ro
+      - ./migrations/004_durable_jobs_and_provider_configs.up.sql:/docker-entrypoint-initdb.d/004_durable_jobs_and_provider_configs.sql:ro
+      - ./migrations/005_corpus_chunks_gin_pgvector_oai_cache.up.sql:/docker-entrypoint-initdb.d/005_corpus_chunks_gin_pgvector_oai_cache.sql:ro
+      - ./migrations/006_better_auth_identity_and_user_api_keys.up.sql:/docker-entrypoint-initdb.d/006_better_auth_identity_and_user_api_keys.sql:ro
+      - ./migrations/003_init_app_role.sh:/docker-entrypoint-initdb.d/098_init_app_role.sh:ro
+      - ./migrations/007_better_auth_least_privilege_role.sh:/docker-entrypoint-initdb.d/099_init_better_auth_role.sh:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U verikarya -d verikarya"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  redis-cache:
+    image: redis:8-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--maxmemory", "256mb", "--maxmemory-policy", "allkeys-lru", "--save", ""]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  redis-queue:
+    image: redis:8-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--maxmemory-policy", "noeviction", "--appendonly", "yes"]
+    volumes:
+      - redis_queue_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  api:
+    build:
+      context: ..
+      dockerfile: infra/Dockerfile.api
+    restart: unless-stopped
+    environment:
+      VERIKARYA_ENV: production
+      VERIKARYA_DATABASE_URL: postgresql+asyncpg://verikarya_app:${POSTGRES_APP_PASSWORD:?set POSTGRES_APP_PASSWORD}@postgres:5432/verikarya
+      VERIKARYA_JWT_SECRET: ${VERIKARYA_JWT_SECRET:?set VERIKARYA_JWT_SECRET}
+      VERIKARYA_KMS_MASTER_KEY: ${VERIKARYA_KMS_MASTER_KEY:?set VERIKARYA_KMS_MASTER_KEY}
+      VERIKARYA_AUTH_BRIDGE_SECRET: ${VERIKARYA_AUTH_BRIDGE_SECRET:?set VERIKARYA_AUTH_BRIDGE_SECRET}
+      VERIKARYA_ENABLE_DEMO_AUTH: ${VERIKARYA_ENABLE_DEMO_AUTH:-false}
+      VERIKARYA_CORS_ORIGINS: ${VERIKARYA_CORS_ORIGINS:-http://localhost:3000}
+      VERIKARYA_PUBLIC_WEB_URL: ${VERIKARYA_PUBLIC_WEB_URL:-http://localhost:3000}
+      VERIKARYA_TRUSTED_PROXIES: ${VERIKARYA_TRUSTED_PROXIES:-127.0.0.1,::1,172.16.0.0/12,10.0.0.0/8}
+      VERIKARYA_REDIS_URL: ${VERIKARYA_REDIS_URL:-redis://redis-cache:6379/0}
+      VERIKARYA_REDIS_QUEUE_URL: ${VERIKARYA_REDIS_QUEUE_URL:-redis://redis-queue:6379/0}
+      VERIKARYA_ENABLE_DOCX_TO_PDF: ${VERIKARYA_ENABLE_DOCX_TO_PDF:-false}
+      VERIKARYA_ENABLE_AI_DETECTION: ${VERIKARYA_ENABLE_AI_DETECTION:-true}
+      VERIKARYA_AI_PROVIDER: ${VERIKARYA_AI_PROVIDER:-auto}
+      VERIKARYA_BRAVE_SEARCH_API_KEY: ${VERIKARYA_BRAVE_SEARCH_API_KEY:-}
+      VERIKARYA_EXA_API_KEY: ${VERIKARYA_EXA_API_KEY:-}
+      VERIKARYA_SERPER_API_KEY: ${VERIKARYA_SERPER_API_KEY:-}
+      VERIKARYA_CORE_API_KEY: ${VERIKARYA_CORE_API_KEY:-}
+      VERIKARYA_OPENALEX_API_KEY: ${VERIKARYA_OPENALEX_API_KEY:-}
+      VERIKARYA_GPTZERO_API_KEY: ${VERIKARYA_GPTZERO_API_KEY:-}
+      VERIKARYA_PANGRAM_API_KEY: ${VERIKARYA_PANGRAM_API_KEY:-}
+      VERIKARYA_ORIGINALITY_API_KEY: ${VERIKARYA_ORIGINALITY_API_KEY:-}
+      VERIKARYA_COPYLEAKS_EMAIL: ${VERIKARYA_COPYLEAKS_EMAIL:-}
+      VERIKARYA_COPYLEAKS_API_KEY: ${VERIKARYA_COPYLEAKS_API_KEY:-}
+      VERIKARYA_DRILLBIT_BASE_URL: ${VERIKARYA_DRILLBIT_BASE_URL:-}
+      VERIKARYA_DRILLBIT_API_KEY: ${VERIKARYA_DRILLBIT_API_KEY:-}
+      VERIKARYA_TCA_BASE_URL: ${VERIKARYA_TCA_BASE_URL:-}
+      VERIKARYA_TCA_API_KEY: ${VERIKARYA_TCA_API_KEY:-}
+      VERIKARYA_TCA_WEBHOOK_SECRET: ${VERIKARYA_TCA_WEBHOOK_SECRET:-}
+      VERIKARYA_STORAGE_DIR: /app/data/uploads
+    volumes:
+      - api_uploads:/app/data/uploads
+    ports:
+      - "127.0.0.1:8000:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis-cache:
+        condition: service_healthy
+      redis-queue:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "python -c \"import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/v1/ready', timeout=3)\""]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+
+  worker-retrieval:
+    build:
+      context: ..
+      dockerfile: infra/Dockerfile.api
+    restart: unless-stopped
+    command: ["taskiq", "worker", "verikarya_api.workers.taskiq_broker:broker", "--workers", "2"]
+    environment:
+      VERIKARYA_ENV: production
+      VERIKARYA_DATABASE_URL: postgresql+asyncpg://verikarya_app:${POSTGRES_APP_PASSWORD:?set POSTGRES_APP_PASSWORD}@postgres:5432/verikarya
+      VERIKARYA_JWT_SECRET: ${VERIKARYA_JWT_SECRET:?set VERIKARYA_JWT_SECRET}
+      VERIKARYA_KMS_MASTER_KEY: ${VERIKARYA_KMS_MASTER_KEY:?set VERIKARYA_KMS_MASTER_KEY}
+      VERIKARYA_AUTH_BRIDGE_SECRET: ${VERIKARYA_AUTH_BRIDGE_SECRET:?set VERIKARYA_AUTH_BRIDGE_SECRET}
+      VERIKARYA_REDIS_URL: ${VERIKARYA_REDIS_URL:-redis://redis-cache:6379/0}
+      VERIKARYA_REDIS_QUEUE_URL: ${VERIKARYA_REDIS_QUEUE_URL:-redis://redis-queue:6379/0}
+      VERIKARYA_BRAVE_SEARCH_API_KEY: ${VERIKARYA_BRAVE_SEARCH_API_KEY:-}
+      VERIKARYA_EXA_API_KEY: ${VERIKARYA_EXA_API_KEY:-}
+      VERIKARYA_CORE_API_KEY: ${VERIKARYA_CORE_API_KEY:-}
+      VERIKARYA_OPENALEX_API_KEY: ${VERIKARYA_OPENALEX_API_KEY:-}
+      VERIKARYA_GPTZERO_API_KEY: ${VERIKARYA_GPTZERO_API_KEY:-}
+      VERIKARYA_PANGRAM_API_KEY: ${VERIKARYA_PANGRAM_API_KEY:-}
+      VERIKARYA_ORIGINALITY_API_KEY: ${VERIKARYA_ORIGINALITY_API_KEY:-}
+      VERIKARYA_STORAGE_DIR: /app/data/uploads
+    volumes:
+      - api_uploads:/app/data/uploads
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis-cache:
+        condition: service_healthy
+      redis-queue:
+        condition: service_healthy
+
+  web:
+    build:
+      context: ../apps/web
+      dockerfile: ../../infra/Dockerfile.web
+      args:
+        VERIKARYA_API_INTERNAL_URL: http://api:8000
+    restart: unless-stopped
+    environment:
+      VERIKARYA_ENV: production
+      VERIKARYA_API_INTERNAL_URL: http://api:8000
+      VERIKARYA_AUTH_BRIDGE_SECRET: ${VERIKARYA_AUTH_BRIDGE_SECRET:?set VERIKARYA_AUTH_BRIDGE_SECRET}
+      BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET:?set BETTER_AUTH_SECRET}
+      BETTER_AUTH_URL: ${BETTER_AUTH_URL:-http://localhost:3000}
+      BETTER_AUTH_TRUSTED_ORIGINS: ${BETTER_AUTH_TRUSTED_ORIGINS:-http://localhost:3000}
+      BETTER_AUTH_DATABASE_URL: postgresql://verikarya_auth:${POSTGRES_AUTH_PASSWORD:?set POSTGRES_AUTH_PASSWORD}@postgres:5432/verikarya
+    ports:
+      - "3000:3000"
+    depends_on:
+      api:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "node -e \"fetch('http://127.0.0.1:3000/').then((r)=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))\""]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  pgdata:
+  redis_queue_data:
+  api_uploads:

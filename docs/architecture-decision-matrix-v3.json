@@ -1,0 +1,75 @@
+{
+  "decision": "Target Production Architecture for Mulfu-Class & Turnitin-Parity Accuracy (VeriKarya v3.0)",
+  "evaluatedAt": "2026-12-11",
+  "weights": {
+    "safety": 30,
+    "correctness": 25,
+    "compatibility": 15,
+    "lightweight": 12,
+    "reversibility": 10,
+    "provenBenefit": 8
+  },
+  "options": [
+    {
+      "name": "VeriKarya v3.0 3-Engine Adaptive Precision (Sovereign Deep v6 + Commercial Copyleaks/DrillBit + Hardened TCA v1)",
+      "description": "Durable Taskiq+Redis8 (dedicated noeviction AOF queue) pipeline + Indonesian OAI-PMH/OA/CORE-ID indexed corpus (PostgreSQL 17 GIN bigint[] + pgvector C ext >=0.7 halfvec, fingerprint+fair-use excerpt UU Hak Cipta compliant) + 2-pass domain-agnostic Brave/Exa short-phrase web probing + httpx SSRF-safe trafilatura.extract/citation_pdf_url cache + snowballstemmer (BSD-3-Clause ID+EN)/BGE-M3 L0-L3 + language-aware Hybrid AI (GPTZero 4.2m/Originality 5.0/Pangram 4.1 + self-hosted ProseGuard mmBERT INT8 ONNX & opt-in GPU Binoculars Qwen2.5-1.5B), plus pluggable Copyleaks v3 / DrillBit v1 / Hardened TCA v1 connectors and optional Midtrans QRIS self-serve layer.",
+      "scores": {
+        "safety": 9.5,
+        "correctness": 9.4,
+        "compatibility": 9.3,
+        "lightweight": 7.6,
+        "reversibility": 9.4,
+        "provenBenefit": 9.3
+      }
+    },
+    {
+      "name": "Pure Sovereign Engine v6 (No Commercial Plagiarism/AI API Connectors)",
+      "description": "Self-hosted OAI-PMH Indonesian campus corpus + Brave/Exa web probing + BGE-M3 + self-hosted Binoculars/ProseGuard only, with zero Copyleaks/DrillBit/GPTZero/TCA fallback options.",
+      "scores": {
+        "safety": 9.5,
+        "correctness": 8.0,
+        "compatibility": 8.5,
+        "lightweight": 7.8,
+        "reversibility": 9.2,
+        "provenBenefit": 8.2
+      }
+    },
+    {
+      "name": "Pure Commercial API Wrapper (Copyleaks v3 + GPTZero / DrillBit Only)",
+      "description": "Thin proxy forwarding manuscripts exclusively to Copyleaks Plagiarism API v3 or DrillBit API v1 and GPTZero API without building an indexed Indonesian corpus or sovereign fallback engine.",
+      "scores": {
+        "safety": 8.4,
+        "correctness": 8.6,
+        "compatibility": 7.8,
+        "lightweight": 9.0,
+        "reversibility": 6.0,
+        "provenBenefit": 8.3
+      }
+    },
+    {
+      "name": "Pure Official Turnitin Core API (TCA v1) Institutional Wrapper",
+      "description": "Frontend/backend exclusively wrapping institutional Turnitin Core API tenants; requires institutional Turnitin contract and provides zero AI score JSON API or Bahasa Indonesia AI detection.",
+      "scores": {
+        "safety": 9.2,
+        "correctness": 8.2,
+        "compatibility": 5.0,
+        "lightweight": 8.8,
+        "reversibility": 5.5,
+        "provenBenefit": 7.2
+      }
+    },
+    {
+      "name": "Unofficial Turnitin Account Scraper / Shared Instructor Slot Bot / Reverse-Auth Proxy",
+      "description": "Automated headless browser or reverse-engineered session proxy driving commercial resale on shared Turnitin Instructor accounts.",
+      "vetoReason": "Violates Turnitin EULA/ToS and computer access controls, carries high account-ban and CAPTCHA failure risk, lacks SLA, and risks leaking unpublished student theses into foreign repositories (catastrophic self-plagiarism & UU PDP violation).",
+      "scores": {
+        "safety": 0,
+        "correctness": 4.5,
+        "compatibility": 2.0,
+        "lightweight": 5.0,
+        "reversibility": 2.0,
+        "provenBenefit": 2.0
+      }
+    }
+  ]
+}

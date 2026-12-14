@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="VeriKarya Archival Proofing Studio: platform pemeriksaan kemiripan karya ilmiah, audit sitasi Crossref, dan deteksi forensik homoglyph.">
+  <title>VeriKarya Studio | Pemeriksaan Kemiripan Karya Ilmiah</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none'%3E%3Crect x='2' y='2' width='20' height='20' rx='5' fill='%231B4B7A'/%3E%3Cpath d='M7.5 12.2L10.6 15.3L16.8 8.8' stroke='%23FFFFFF' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="tokens.css">
+  <link rel="stylesheet" href="styles.css">
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem("verikarya-theme-v2");
+        if (saved === "dark" || saved === "light") {
+          document.documentElement.setAttribute("data-theme", saved);
+        } else if (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) {
+          document.documentElement.setAttribute("data-theme", "dark");
+        }
+      } catch (e) {}
+    })();
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#main-workspace">Langsung ke area kerja</a>
+
+  <div class="studio-shell">
+    <!-- ================================================================
+         Top Studio Toolbar (52px)
+         ================================================================ -->
+    <header class="topbar" role="banner">
+      <div class="topbar-left">
+        <button type="button" class="icon-btn" id="btn-toggle-rail" aria-label="Buka atau tutup bilah struktur" aria-expanded="true" title="Bilah Struktur (B)">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="4" width="18" height="16" rx="2"/>
+            <line x1="9" y1="4" x2="9" y2="20"/>
+          </svg>
+        </button>
+
+        <a href="#laporan" class="brand-mark" id="brand-home" aria-label="VeriKarya Studio">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <rect x="2" y="2" width="20" height="20" rx="5" fill="currentColor"/>
+            <path d="M7.5 12.2L10.6 15.3L16.8 8.8" stroke="var(--accent-on)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span>VeriKarya</span>
+        </a>
+
+        <span class="breadcrumb-sep" aria-hidden="true">/</span>
+
+        <button type="button" class="doc-pill" id="btn-doc-switcher" title="Ganti naskah aktif">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+            <polyline points="14 2 14 8 20 8"/>
+          </svg>
+          <span class="doc-pill-name" id="topbar-doc-name">Skripsi_Bab1-2_Final.pdf</span>
+        </button>
+      </div>
+
+      <nav class="topbar-tabs" role="tablist" aria-label="Navigasi Ruang Kerja">
+        <button type="button" class="studio-tab" role="tab" id="tab-report" aria-controls="view-report" aria-selected="true" data-view="report">
+          <span>Laporan</span>
+          <span class="tab-count tabular" id="tab-score-pill">24%</span>
+        </button>
+        <button type="button" class="studio-tab" role="tab" id="tab-citations" aria-controls="view-citations" aria-selected="false" data-view="citations">
+          <span>Audit Sitasi</span>
+          <span class="tab-count tabular" id="tab-cite-pill">2</span>
+        </button>
+        <button type="button" class="studio-tab" role="tab" id="tab-upload" aria-controls="view-upload" aria-selected="false" data-view="upload">
+          <span>Unggah &amp; Repositori</span>
+        </button>
+        <button type="button" class="studio-tab" role="tab" id="tab-tokens" aria-controls="view-tokens" aria-selected="false" data-view="tokens">
+          <span>Design System</span>
+        </button>
+      </nav>
+
+      <div class="topbar-right">
+        <button type="button" class="cmd-trigger" id="btn-cmd-palette" aria-label="Buka palet perintah">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="7"/>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+          </svg>
+          <span class="cmd-trigger-label">Cari</span>
+          <span class="kbd">Ctrl K</span>
+        </button>
+
+        <button type="button" class="policy-chip" id="btn-policy-chip" title="Kebijakan privasi repositori UU PDP">
+          <span class="policy-dot" aria-hidden="true"></span>
+          <span id="topbar-policy-label">No Repository</span>
+        </button>
+
+        <div class="dropdown-anchor">
+          <button type="button" class="icon-btn" id="btn-preview-menu" aria-label="Mode pratinjau kondisi UI" aria-haspopup="menu" aria-expanded="false" title="Mode Pratinjau Kondisi">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="4" y1="6" x2="20" y2="6"/>
+              <line x1="4" y1="12" x2="20" y2="12"/>
+              <line x1="4" y1="18" x2="20" y2="18"/>
+              <circle cx="9" cy="6" r="2" fill="var(--surface-sheet)"/>
+              <circle cx="15" cy="12" r="2" fill="var(--surface-sheet)"/>
+              <circle cx="10" cy="18" r="2" fill="var(--surface-sheet)"/>
+            </svg>
+          </button>
+        </div>
+
+        <button type="button" class="icon-btn" id="btn-theme-toggle" aria-label="Ubah tema terang atau gelap" title="Ubah Tema">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" id="theme-icon" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+          </svg>
+        </button>
+
+        <button type="button" class="btn btn-primary" id="btn-export-pdf">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="7 10 12 15 17 10"/>
+            <line x1="12" y1="15" x2="12" y2="3"/>
+          </svg>
+          <span>Ekspor PDF</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- ================================================================
+         Main Workspace Area
+         ================================================================ -->
+    <main class="workspace-area" id="main-workspace">
+      <!-- VIEW 1: 3-Pane Proofing Studio -->
+      <section class="view-panel active" id="view-report" role="tabpanel" aria-labelledby="tab-report">
+        <div class="proofing-grid">
+          <!-- Left Structure & Document Rail -->
+          <aside class="left-rail" id="left-rail" aria-label="Struktur Naskah dan Daftar Dokumen">
+            <div class="rail-scroll">
+              <div>
+                <h2 class="rail-group-title">Naskah Aktif</h2>
+                <div class="rail-list" id="rail-doc-list"></div>
+              </div>
+
+              <div>
+                <h2 class="rail-group-title">Peta Bagian</h2>
+                <div class="rail-list" id="rail-outline-list"></div>
+              </div>
+
+              <div>
+                <h2 class="rail-group-title">Skala Baca</h2>
+                <div class="zoom-strip" role="group" aria-label="Skala tampilan naskah">
+                  <button type="button" class="zoom-opt tabular" data-zoom="85" aria-pressed="false">85%</button>
+                  <button type="button" class="zoom-opt tabular" data-zoom="100" aria-pressed="true">100%</button>
+                  <button type="button" class="zoom-opt tabular" data-zoom="115" aria-pressed="false">115%</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="rail-footer">
+              <div class="shortcut-row">
+                <span>Navigasi cocok</span>
+                <span><span class="kbd">J</span> <span class="kbd">K</span></span>
+              </div>
+              <div class="shortcut-row">
+                <span>Kecualikan aktif</span>
+                <span class="kbd">E</span>
+              </div>
+              <div class="shortcut-row">
+                <span>Palet perintah</span>
+                <span class="kbd">Ctrl K</span>
+              </div>
+            </div>
+          </aside>
+
+          <!-- Center Proofing Desk Canvas + Minimap -->
+          <div class="canvas-pane">
+            <div class="canvas-scroll" id="canvas-scroll" tabindex="0" aria-label="Kanvas pembacaan naskah ilmiah">
+              <article class="paper-sheet" id="paper-sheet" data-zoom="100"></article>
+            </div>
+            <div class="minimap-rail" id="minimap-rail" aria-label="Peta sebaran kemiripan dokumen"></div>
+          </div>
+
+          <!-- Right Docked Inspector Studio -->
+          <aside class="inspector-pane" id="inspector-pane" aria-label="Inspektor Kemiripan dan Integritas">
+            <div class="inspector-drag-handle">
+              <span style="width:32px"></span>
+              <div class="drag-bar" aria-hidden="true"></div>
+              <button type="button" class="icon-btn" id="btn-close-sheet" aria-label="Tutup panel inspektor">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <line x1="18" y1="6" x2="6" y2="18"/>
+                  <line x1="6" y1="6" x2="18" y2="18"/>
+                </svg>
+              </button>
+            </div>
+
+            <div class="inspector-summary" id="inspector-summary">
+              <div class="score-row">
+                <div class="score-figure-wrap">
+                  <span class="score-big tabular" id="score-readout">24%</span>
+                  <span class="score-words tabular" id="score-words">298 / 1.240 kata</span>
+                </div>
+                <span class="verdict-pill warn" id="score-verdict">Di atas batas 20%</span>
+              </div>
+
+              <div class="bullet-chart" aria-label="Komposisi kemiripan menurut tiga korpus sumber">
+                <div class="bullet-track-wrap">
+                  <div class="bullet-segments" id="bullet-segments"></div>
+                  <div class="bullet-threshold" title="Batas toleransi kampus 20%"></div>
+                </div>
+                <div class="corpus-legend" id="corpus-legend"></div>
+              </div>
+            </div>
+
+            <div class="inspector-tabs" role="tablist" aria-label="Tab Inspektor">
+              <button type="button" class="insp-tab" role="tab" id="itab-groups" aria-selected="true" data-itab="groups">
+                <span>Grup Cocok</span>
+              </button>
+              <button type="button" class="insp-tab" role="tab" id="itab-sources" aria-selected="false" data-itab="sources">
+                <span>Sumber</span>
+              </button>
+              <button type="button" class="insp-tab" role="tab" id="itab-flags" aria-selected="false" data-itab="flags">
+                <span>Filter &amp; Flag</span>
+                <span class="flag-dot" id="flag-indicator" aria-hidden="true"></span>
+              </button>
+            </div>
+
+            <div class="inspector-body" id="inspector-body"></div>
+          </aside>
+        </div>
+
+        <button type="button" class="mobile-fab" id="btn-mobile-inspector" aria-label="Buka inspektor kemiripan">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="20" x2="18" y2="10"/>
+            <line x1="12" y1="20" x2="12" y2="4"/>
+            <line x1="6" y1="20" x2="6" y2="14"/>
+          </svg>
+          <span id="mobile-fab-label" class="tabular">Inspektor · 24%</span>
+        </button>
+      </section>
+
+      <!-- VIEW 2: Citation Hallucination Auditor -->
+      <section class="view-panel" id="view-citations" role="tabpanel" aria-labelledby="tab-citations">
+        <div class="page-scroll-view">
+          <div class="page-container">
+            <div class="page-head">
+              <div>
+                <h1 class="page-title">Audit Keabsahan Sitasi</h1>
+                <p class="page-desc">Verifikasi silang otomatis setiap referensi daftar pustaka terhadap Crossref DOI dan indeks OpenAlex untuk mendeteksi kutipan fiktif serta anomali tahun terbit.</p>
+              </div>
+              <button type="button" class="btn btn-secondary" id="btn-reverify-citations">Verifikasi Ulang DOI</button>
+            </div>
+
+            <div class="toolbar-strip">
+              <div class="pill-group" id="cite-filter-pills" role="group" aria-label="Filter status sitasi">
+                <button type="button" class="filter-pill" data-cfilter="all" aria-pressed="true">Semua</button>
+                <button type="button" class="filter-pill" data-cfilter="verified" aria-pressed="false">Terverifikasi</button>
+                <button type="button" class="filter-pill" data-cfilter="not_found" aria-pressed="false">DOI Tidak Ditemukan</button>
+                <button type="button" class="filter-pill" data-cfilter="mismatch" aria-pressed="false">Anomali Tahun</button>
+              </div>
+              <label class="sr-only" for="cite-search">Cari judul atau DOI sitasi</label>
+              <input type="search" id="cite-search" class="text-input" placeholder="Cari penulis, judul, atau DOI...">
+            </div>
+
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Referensi di Naskah</th>
+                    <th>DOI / Indeks</th>
+                    <th>Status Verifikasi</th>
+                    <th>Catatan Bukti Silang</th>
+                  </tr>
+                </thead>
+                <tbody id="citation-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 3: Document Upload, Live Scan Simulator & Repository Policy -->
+      <section class="view-panel" id="view-upload" role="tabpanel" aria-labelledby="tab-upload">
+        <div class="page-scroll-view">
+          <div class="page-container">
+            <div class="page-head">
+              <div>
+                <h1 class="page-title">Unggah Naskah &amp; Kebijakan Repositori</h1>
+                <p class="page-desc">Pindai naskah baru secara langsung melawan tiga korpus akademik atau kelola retensi penyimpanan data sesuai kepatuhan UU PDP No. 27/2022.</p>
+              </div>
+            </div>
+
+            <div class="split-desk">
+              <div>
+                <h2 class="ds-heading">Pemindai Naskah Langsung</h2>
+                <div class="dropzone" id="upload-dropzone">
+                  <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                    <polyline points="17 8 12 3 7 8"/>
+                    <line x1="12" y1="3" x2="12" y2="15"/>
+                  </svg>
+                  <div style="font-weight:600;color:var(--ink-primary)">Tarik berkas PDF atau DOCX ke sini</div>
+                  <div style="font-size:0.78125rem;color:var(--ink-secondary)">Maksimal 40 MB. Teks diproses tanpa mengubah tata letak halaman asli.</div>
+                  <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:6px">
+                    <label class="btn btn-secondary" for="file-input-hidden">Pilih Berkas</label>
+                    <input type="file" id="file-input-hidden" accept=".pdf,.docx,.txt" class="sr-only">
+                    <button type="button" class="btn btn-ghost" id="btn-load-sample-paste">Isi Contoh Abstrak</button>
+                  </div>
+                </div>
+
+                <div style="margin-top:18px;display:flex;flex-direction:column;gap:8px">
+                  <label for="paste-title" style="font-size:0.8125rem;font-weight:600">Atau tempel teks naskah untuk uji pemindaian instan</label>
+                  <input type="text" id="paste-title" class="text-input" value="Draft_Proposal_Deteksi_Plagiarisme_2026.pdf" aria-label="Nama berkas naskah">
+                  <textarea id="paste-textarea" class="paste-area" placeholder="Tempel 1 hingga 3 paragraf naskah ilmiah Anda di sini..."></textarea>
+                  <div style="display:flex;align-items:center;justify-content:space-between;gap:12px">
+                    <span class="tabular" id="paste-word-count" style="font-size:0.75rem;color:var(--ink-muted)">0 kata</span>
+                    <button type="button" class="btn btn-primary" id="btn-run-live-scan">Pindai Naskah Sekarang</button>
+                  </div>
+                </div>
+
+                <div class="scan-progress" id="scan-progress" aria-live="polite">
+                  <div class="scan-step" data-step="0"><span>1. Ekstraksi teks dan normalisasi paragraf</span><span class="mono">Menunggu</span></div>
+                  <div class="scan-step" data-step="1"><span>2. Pemeriksaan forensik karakter homoglyph Unicode</span><span class="mono">Menunggu</span></div>
+                  <div class="scan-step" data-step="2"><span>3. Pencocokan tiga korpus (Publikasi, Web, Repositori)</span><span class="mono">Menunggu</span></div>
+                  <div class="scan-step" data-step="3"><span>4. Kalkulasi Interval-Union dan klasifikasi Match Groups</span><span class="mono">Menunggu</span></div>
+                </div>
+              </div>
+
+              <div>
+                <h2 class="ds-heading">Kebijakan Penyimpanan Repositori</h2>
+                <div role="radiogroup" aria-label="Pilih mode penyimpanan repositori">
+                  <label class="policy-option selected" id="opt-no-repo">
+                    <input type="radio" name="repo-policy" value="NO_REPOSITORY" checked>
+                    <div>
+                      <div style="font-weight:600;font-size:0.84375rem">No Repository (Bawaan Aman)</div>
+                      <div style="font-size:0.78125rem;color:var(--ink-secondary);margin-top:2px">Naskah tidak diindeks ke repositori kampus sehingga draf revisi berikutnya tidak memicu kemiripan terhadap karya sendiri.</div>
+                    </div>
+                  </label>
+
+                  <label class="policy-option" id="opt-inst-repo">
+                    <input type="radio" name="repo-policy" value="INSTITUTION_ONLY">
+                    <div>
+                      <div style="font-weight:600;font-size:0.84375rem">Repositori Khusus Institusi</div>
+                      <div style="font-size:0.78125rem;color:var(--ink-secondary);margin-top:2px">Simpan sidik jari teks terisolasi (Row-Level Security) di indeks kampus untuk mencegah plagiarisme antar-angkatan.</div>
+                    </div>
+                  </label>
+                </div>
+
+                <div class="hold-delete-wrap">
+                  <h3 class="insp-section-title" style="margin-bottom:4px">Hak Penghapusan Permanen (UU PDP Pasal 8)</h3>
+                  <p style="margin:0 0 12px;font-size:0.78125rem;color:var(--ink-secondary)">Menghapus naskah aktif, indeks fragmen, dan log sementara secara permanen. Tahan tombol selama 2 detik penuh untuk mengonfirmasi.</p>
+                  <button type="button" class="hold-btn" id="btn-hold-delete" aria-label="Tahan selama 2 detik untuk menghapus naskah permanen">
+                    <span class="hold-fill" id="hold-fill"></span>
+                    <span class="hold-btn-label" id="hold-label">Tahan 2 Detik untuk Hapus Permanen</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 4: Living Design System Specimen -->
+      <section class="view-panel" id="view-tokens" role="tabpanel" aria-labelledby="tab-tokens">
+        <div class="page-scroll-view">
+          <div class="page-container">
+            <div class="page-head">
+              <div>
+                <h1 class="page-title">VeriKarya Design System v2.0</h1>
+                <p class="page-desc">Spesimen hidup palet Archival Proofing Studio (nol ungu/violet), bukti kontras WCAG 2.2 AA/AAA terverifikasi, skala tipografi studio, dan kontrol interaktif.</p>
+              </div>
+              <button type="button" class="btn btn-secondary" id="btn-test-toast">Uji Notifikasi Undo</button>
+            </div>
+
+            <div class="ds-section">
+              <h2 class="ds-heading">Palet Permukaan, Tinta &amp; Lima Sumber Bebas Buta Warna</h2>
+              <div class="swatch-grid" id="ds-swatches"></div>
+            </div>
+
+            <div class="ds-section">
+              <h2 class="ds-heading">Hirarki Tipografi Studio</h2>
+              <div style="display:flex;flex-direction:column;gap:14px">
+                <div style="display:flex;align-items:baseline;justify-content:space-between;gap:16px;padding-bottom:10px;border-bottom:1px solid var(--border-hairline)">
+                  <span class="tabular" style="font-size:2.25rem;font-weight:700;letter-spacing:-0.035em">24%</span>
+                  <span class="mono" style="font-size:0.75rem;color:var(--ink-muted)">Plus Jakarta Sans 36px/700 · tabular-nums</span>
+                </div>
+                <div style="display:flex;align-items:baseline;justify-content:space-between;gap:16px;padding-bottom:10px;border-bottom:1px solid var(--border-hairline)">
+                  <span style="font-family:var(--font-serif);font-size:1.5rem;font-weight:600">Implementasi Arsitektur Hibrida untuk Deteksi Kemiripan</span>
+                  <span class="mono" style="font-size:0.75rem;color:var(--ink-muted)">Newsreader 24px/600 · Judul Naskah</span>
+                </div>
+                <div style="display:flex;align-items:baseline;justify-content:space-between;gap:16px;padding-bottom:10px;border-bottom:1px solid var(--border-hairline)">
+                  <span style="font-family:var(--font-serif);font-size:1.03125rem;line-height:1.78">Paragraf utama naskah akademik menggunakan ukuran baca 16.5px dengan rentang optimal 66 karakter per baris.</span>
+                  <span class="mono" style="font-size:0.75rem;color:var(--ink-muted)">Newsreader 16.5px/400 · Prosa 66ch</span>
+                </div>
+                <div style="display:flex;align-items:baseline;justify-content:space-between;gap:16px">
+                  <span class="mono" style="font-size:0.8125rem">SHA-256 9f8a4c21 · U+0430 vs U+0061 · DOI 10.1109/ICACSIS.2024.0192</span>
+                  <span class="mono" style="font-size:0.75rem;color:var(--ink-muted)">JetBrains Mono 12-13px · Data Forensik</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Anchored Preview Mode Dropdown Menu -->
+  <div class="dropdown-menu" id="preview-menu" role="menu" aria-label="Pilih mode pratinjau UI">
+    <div class="dropdown-label">Kondisi Pratinjau Antarmuka</div>
+    <button type="button" class="dropdown-item" role="menuitemradio" data-state="normal" aria-checked="true">
+      <span>Normal (Naskah Nyata)</span>
+      <span class="mono" style="font-size:0.6875rem">Bawaan</span>
+    </button>
+    <button type="button" class="dropdown-item" role="menuitemradio" data-state="worst" aria-checked="false">
+      <span>Worst Case (Teks Ekstrem)</span>
+    </button>
+    <button type="button" class="dropdown-item" role="menuitemradio" data-state="empty" aria-checked="false">
+      <span>Kosong (Belum Ada Naskah)</span>
+    </button>
+    <button type="button" class="dropdown-item" role="menuitemradio" data-state="loading" aria-checked="false">
+      <span>Memindai (Kerangka Muat)</span>
+    </button>
+    <button type="button" class="dropdown-item" role="menuitemradio" data-state="error" aria-checked="false">
+      <span>Batas Kuota (Error 429)</span>
+    </button>
+  </div>
+
+  <!-- Anchored In-Context Proofing Popover -->
+  <div class="match-popover" id="match-popover" role="dialog" aria-label="Detail kecocokan dalam konteks">
+    <div class="popover-head">
+      <div class="popover-title-wrap">
+        <span class="rank-badge" id="pop-rank" data-color="1">1</span>
+        <div>
+          <div class="popover-title" id="pop-title">Sumber</div>
+          <div class="popover-sub" id="pop-sub">Publikasi Ilmiah</div>
+        </div>
+      </div>
+      <button type="button" class="icon-btn" id="btn-close-popover" aria-label="Tutup pratinjau sumber" style="width:28px;height:28px">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <line x1="18" y1="6" x2="6" y2="18"/>
+          <line x1="6" y1="6" x2="18" y2="18"/>
+        </svg>
+      </button>
+    </div>
+    <div class="popover-body">
+      <div class="popover-diff-grid">
+        <div>
+          <span class="excerpt-label">Teks di Sumber Pembanding</span>
+          <div class="popover-quote" id="pop-excerpt"></div>
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;justify-content:space-between;font-size:0.75rem;color:var(--ink-secondary)">
+        <span id="pop-group-label">Tanpa Sitasi &amp; Kutipan</span>
+        <span class="tabular" id="pop-words-label">84 kata</span>
+      </div>
+    </div>
+    <div class="popover-foot">
+      <div class="occ-nav">
+        <button type="button" class="btn btn-ghost btn-sm" id="pop-prev" aria-label="Kecocokan sebelumnya">&#8592;</button>
+        <span class="tabular" id="pop-occ-counter">1 / 1</span>
+        <button type="button" class="btn btn-ghost btn-sm" id="pop-next" aria-label="Kecocokan berikutnya">&#8594;</button>
+      </div>
+      <div style="display:flex;gap:6px">
+        <button type="button" class="btn btn-danger-outline btn-sm" id="pop-exclude">Kecualikan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Native <dialog>: Exclude Source with Mandatory Audit Reason -->
+  <dialog class="studio-dialog" id="exclude-dialog" aria-labelledby="exclude-dialog-title">
+    <form method="dialog" id="exclude-form">
+      <div class="dialog-head">
+        <h2 class="dialog-title" id="exclude-dialog-title">Kecualikan Sumber dari Skor</h2>
+        <button type="button" class="icon-btn" id="btn-cancel-exclude-x" aria-label="Tutup dialog" style="width:28px;height:28px">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18"/>
+            <line x1="6" y1="6" x2="18" y2="18"/>
+          </svg>
+        </button>
+      </div>
+      <div class="dialog-body">
+        <p style="margin:0;font-size:0.8125rem;color:var(--ink-secondary)" id="exclude-target-name">Sumber terpilih akan dikeluarkan dari kalkulasi Interval-Union.</p>
+        <label for="exclude-reason" style="font-size:0.8125rem;font-weight:600">Alasan Audit Akademik (Wajib, min. 8 karakter)</label>
+        <textarea id="exclude-reason" class="paste-area" style="min-height:84px;font-family:var(--font-sans);font-size:0.84375rem" placeholder="Contoh: Sumber merupakan pracetak (preprint) milik penulis sendiri di repositori kampus." required minlength="8"></textarea>
+        <div id="exclude-error" style="font-size:0.75rem;color:var(--status-danger);display:none">Tuliskan alasan audit minimal 8 karakter.</div>
+      </div>
+      <div class="dialog-foot">
+        <button type="button" class="btn btn-ghost" id="btn-cancel-exclude">Batal</button>
+        <button type="submit" class="btn btn-primary" id="btn-confirm-exclude">Simpan Pengecualian</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Native <dialog>: Command Palette (Ctrl+K) -->
+  <dialog class="studio-dialog cmd-dialog" id="cmd-dialog" aria-label="Palet perintah VeriKarya">
+    <div class="cmd-input-row">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--ink-muted)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="11" cy="11" r="7"/>
+        <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+      </svg>
+      <input type="text" class="cmd-input" id="cmd-input" placeholder="Cari naskah, bab, sumber kemiripan, atau aksi studio..." autocomplete="off">
+      <span class="kbd">Esc</span>
+    </div>
+    <div class="cmd-list" id="cmd-list" role="listbox"></div>
+  </dialog>
+
+  <!-- Backdrop Scrim for Mobile Drawer & Bottom Sheet -->
+  <div class="drawer-scrim" id="drawer-scrim"></div>
+
+  <!-- Undoable Toast Notification Region -->
+  <div class="toast-region" id="toast-region" aria-live="polite" aria-atomic="true"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>

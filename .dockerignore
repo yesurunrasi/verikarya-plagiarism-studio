@@ -1,0 +1,19 @@
+# VeriKarya Docker Build Context Exclusions (Privacy & Image Hygiene)
+.git
+.env
+.env.*
+**/.env
+**/.env.*
+services/api/.venv
+services/api/data
+exports
+apps/web/node_modules
+apps/web/.next
+**/__pycache__
+**/.pytest_cache
+**/.mypy_cache
+**/.ruff_cache
+**/*.db
+**/*.db-wal
+**/*.db-shm
+**/*.pyc
